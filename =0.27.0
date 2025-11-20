@@ -1,0 +1,20 @@
+Collecting Django
+  Using cached django-5.2.5-py3-none-any.whl (8.3 MB)
+Collecting mongoengine
+  Using cached mongoengine-0.29.1-py3-none-any.whl (112 kB)
+Collecting asgiref>=3.8.1
+  Downloading asgiref-3.9.1-py3-none-any.whl (23 kB)
+Collecting sqlparse>=0.3.1
+  Downloading sqlparse-0.5.3-py3-none-any.whl (44 kB)
+     ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 44.4/44.4 KB 1.5 MB/s eta 0:00:00
+Collecting pymongo<5.0,>=3.4
+  Downloading pymongo-4.14.0-cp310-cp310-manylinux_2_17_x86_64.manylinux2014_x86_64.whl (1.2 MB)
+     ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 1.2/1.2 MB 6.7 MB/s eta 0:00:00
+Collecting typing_extensions>=4
+  Downloading typing_extensions-4.14.1-py3-none-any.whl (43 kB)
+     ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 43.9/43.9 KB 4.8 MB/s eta 0:00:00
+Collecting dnspython<3.0.0,>=1.16.0
+  Downloading dnspython-2.7.0-py3-none-any.whl (313 kB)
+     ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 313.6/313.6 KB 1.5 MB/s eta 0:00:00
+Installing collected packages: typing_extensions, sqlparse, dnspython, pymongo, asgiref, mongoengine, Django
+Successfully installed Django-5.2.5 asgiref-3.9.1 dnspython-2.7.0 mongoengine-0.29.1 pymongo-4.14.0 sqlparse-0.5.3 typing_extensions-4.14.1

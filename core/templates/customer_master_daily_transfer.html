@@ -1,0 +1,728 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Customer Master - Daily Transfer</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            padding: 0;
+            background-color: #f5f5f5;
+        }
+        
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        
+        .page-header {
+            background: #1976d2;
+            color: white;
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+        
+        .page-header h1 {
+            margin: 0;
+            font-size: 24px;
+        }
+        
+        .filters-section {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+        
+        .filter-row {
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+        
+        .filter-group {
+            display: flex;
+            flex-direction: column;
+            min-width: 200px;
+        }
+        
+        .filter-group label {
+            font-weight: 600;
+            margin-bottom: 5px;
+            color: #333;
+        }
+        
+        .filter-group input, .filter-group select {
+            padding: 8px 12px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 14px;
+        }
+        
+        .btn-success {
+            background: #28a745;
+            color: white;
+        }
+        
+        .btn-success:hover {
+            background: #218838;
+        }
+        
+        .btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 600;
+            transition: background-color 0.2s;
+        }
+        
+        .btn-primary {
+            background: #1976d2;
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            background: #125ea7;
+        }
+        
+        .btn-secondary {
+            background: #6c757d;
+            color: white;
+        }
+        
+        .btn-secondary:hover {
+            background: #545b62;
+        }
+        
+        .table-container {
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+        
+        .table-header {
+            padding: 15px 20px;
+            background: #f8f9fa;
+            border-bottom: 1px solid #dee2e6;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .table-title {
+            font-size: 18px;
+            font-weight: 600;
+            color: #333;
+        }
+        
+        .table-wrapper {
+            overflow-x: auto;
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 1500px; /* Adjusted for transaction fields */
+        }
+        
+        th, td {
+            padding: 8px 12px;
+            text-align: left;
+            border-bottom: 1px solid #dee2e6;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        
+        /* Specific column widths for better layout */
+        th:nth-child(1), td:nth-child(1) { min-width: 120px; } /* Account Number */
+        th:nth-child(2), td:nth-child(2) { min-width: 120px; } /* Transaction Date */
+        th:nth-child(3), td:nth-child(3) { min-width: 120px; } /* Transaction Amount */
+        th:nth-child(4), td:nth-child(4) { min-width: 120px; } /* Transaction Type */
+        th:nth-child(5), td:nth-child(5) { min-width: 250px; } /* Transaction Description */
+        th:nth-child(6), td:nth-child(6) { min-width: 150px; } /* Transaction ID */
+        th:nth-child(7), td:nth-child(7) { min-width: 120px; } /* GWS/Slip# */
+        th:nth-child(8), td:nth-child(8) { min-width: 150px; } /* SAP Account */
+        th:nth-child(9), td:nth-child(9) { min-width: 80px; }  /* Status */
+        
+        th {
+            background: #f8f9fa;
+            font-weight: 600;
+            color: #333;
+            cursor: pointer;
+            user-select: none;
+            position: relative;
+        }
+        
+        th:hover {
+            background: #e9ecef;
+        }
+        
+        th.sortable::after {
+            content: ' ⇅';
+            color: #999;
+        }
+        
+        th.sort-asc::after {
+            content: ' ↑';
+            color: #1976d2;
+        }
+        
+        th.sort-desc::after {
+            content: ' ↓';
+            color: #1976d2;
+        }
+        
+        tr:hover {
+            background: #f8f9fa;
+        }
+        
+        .status-active {
+            background: #d4edda;
+            color: #155724;
+            padding: 4px 8px;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+        
+        .status-inactive {
+            background: #f8d7da;
+            color: #721c24;
+            padding: 4px 8px;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+        
+        .pagination {
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+        
+        .pagination button {
+            padding: 8px 12px;
+            border: 1px solid #ddd;
+            background: white;
+            cursor: pointer;
+            border-radius: 4px;
+            transition: all 0.2s ease;
+            min-width: 40px;
+            font-size: 14px;
+        }
+        
+        .pagination button:hover:not(:disabled) {
+            background: #f8f9fa;
+            border-color: #1976d2;
+        }
+        
+        .pagination button.active {
+            background: #1976d2;
+            color: white;
+            border-color: #1976d2;
+        }
+        
+        .pagination button:disabled {
+            cursor: not-allowed;
+            opacity: 0.5;
+            background: #f8f9fa;
+        }
+        
+        .pagination span {
+            color: #6c757d;
+            font-size: 14px;
+            padding: 8px 4px;
+        }
+        
+        .results-info {
+            padding: 15px 20px;
+            background: #f8f9fa;
+            color: #6c757d;
+            font-size: 14px;
+        }
+        
+        /* Column Selector Styles */
+        .column-selector {
+            background: white;
+            border: 1px solid #dee2e6;
+            border-radius: 8px;
+            padding: 15px;
+            margin-top: 10px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+        
+        .column-selector-content h4 {
+            margin: 0 0 15px 0;
+            color: #333;
+            font-size: 16px;
+        }
+        
+        .column-checkboxes {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 10px;
+        }
+        
+        .column-checkboxes label {
+            display: flex;
+            align-items: center;
+            font-size: 14px;
+            color: #555;
+            cursor: pointer;
+        }
+        
+        .column-checkboxes input[type="checkbox"] {
+            margin-right: 8px;
+        }
+        
+        /* Hidden column styles */
+        .column-hidden {
+            display: none !important;
+        }
+    </style>
+</head>
+<body>
+    {% include 'navbar.html' %}
+    
+    <div class="container">
+        <div class="page-header">
+            <h1>Customer Master - Daily Transfer</h1>
+        </div>
+        
+        <div class="filters-section">
+            <div class="filter-row">
+                <div class="filter-group">
+                    <label for="searchInput">Search</label>
+                    <input type="text" id="searchInput" placeholder="Search across all fields...">
+                </div>
+                <div class="filter-group">
+                    <label for="statusFilter">Status</label>
+                    <select id="statusFilter">
+                        <option value="">All Status</option>
+                        <option value="Active">Active</option>
+                        <option value="Inactive">Inactive</option>
+                    </select>
+                </div>
+                <div class="filter-group">
+                    <label for="dateFromFilter">Transaction From</label>
+                    <input type="date" id="dateFromFilter">
+                </div>
+                <div class="filter-group">
+                    <label for="dateToFilter">Transaction To</label>
+                    <input type="date" id="dateToFilter">
+                </div>
+                <div class="filter-group">
+                    <label>Column Visibility</label>
+                    <button type="button" class="btn btn-secondary" onclick="toggleColumnSelector()">Select Columns</button>
+                </div>
+            </div>
+            
+            <!-- Column Visibility Dropdown -->
+            <div id="columnSelector" class="column-selector" style="display: none;">
+                <div class="column-selector-content">
+                    <h4>Show/Hide Columns</h4>
+                    <div class="column-checkboxes">
+                        <label><input type="checkbox" data-column="0" checked> Account Number</label>
+                        <label><input type="checkbox" data-column="1" checked> Transaction Date</label>
+                        <label><input type="checkbox" data-column="2" checked> Transaction Amount</label>
+                        <label><input type="checkbox" data-column="3" checked> Transaction Type</label>
+                        <label><input type="checkbox" data-column="4" checked> Transaction Description</label>
+                        <label><input type="checkbox" data-column="5" checked> Transaction ID</label>
+                        <label><input type="checkbox" data-column="6" checked> GWS/Slip#</label>
+                        <label><input type="checkbox" data-column="7" checked> SAP Account</label>
+                        <label><input type="checkbox" data-column="8" checked> Status</label>
+                    </div>
+                </div>
+                <div class="filter-group" style="justify-content: flex-end; margin-top: 20px;">
+                    <button class="btn btn-primary" onclick="applyFilters()">Apply Filters</button>
+                    <button class="btn btn-secondary" onclick="clearFilters()">Clear</button>
+                </div>
+            </div>
+        </div>
+        
+        <div class="table-container">
+            <div class="table-header">
+                <div class="table-title">Customer Transaction Data</div>
+                <div>
+                    <button class="btn btn-success" onclick="downloadCSV()">
+                        📄 Download CSV
+                    </button>
+                    <button class="btn btn-primary" onclick="downloadExcel()" style="margin-left: 10px;">
+                        📊 Download Excel
+                    </button>
+                </div>
+            </div>
+            
+            <div class="results-info" id="resultsInfo">
+                Showing <span id="showingCount">0</span> of <span id="totalCount">0</span> records
+            </div>
+            
+            <div class="table-wrapper">
+                <table id="dataTable">
+                    <thead>
+                        <tr>
+                            <th class="sortable" data-column="account_number">Account Number</th>
+                            <th class="sortable" data-column="transaction_date">Transaction Date</th>
+                            <th class="sortable" data-column="transaction_amount">Transaction Amount</th>
+                            <th class="sortable" data-column="transaction_type">Transaction Type</th>
+                            <th class="sortable" data-column="transaction_description">Transaction Description</th>
+                            <th class="sortable" data-column="transaction_id">Transaction ID</th>
+                            <th class="sortable" data-column="gws_slip">GWS/Slip#</th>
+                            <th class="sortable" data-column="sap_acc">SAP Account</th>
+                            <th class="sortable" data-column="status">Status</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tableBody">
+                        <!-- Data will be populated by JavaScript -->
+                    </tbody>
+                </table>
+            </div>
+            
+            <div class="pagination" id="pagination">
+                <!-- Pagination will be generated by JavaScript -->
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Data from Django backend
+        const originalData = JSON.parse('{{ data|safe }}');
+        let filteredData = [...originalData];
+        let currentSort = { column: null, direction: 'asc' };
+        let currentPage = 1;
+        const itemsPerPage = 10;
+
+        // Initialize the page
+        document.addEventListener('DOMContentLoaded', function() {
+            renderTable();
+            setupEventListeners();
+        });
+
+        function setupEventListeners() {
+            // Search input
+            document.getElementById('searchInput').addEventListener('input', applyFilters);
+            
+            // Filter dropdowns
+            document.getElementById('statusFilter').addEventListener('change', applyFilters);
+            document.getElementById('dateFromFilter').addEventListener('change', applyFilters);
+            document.getElementById('dateToFilter').addEventListener('change', applyFilters);
+            
+            // Sort headers
+            document.querySelectorAll('th.sortable').forEach(header => {
+                header.addEventListener('click', () => {
+                    const column = header.dataset.column;
+                    sortData(column);
+                });
+            });
+        }
+
+        function applyFilters() {
+            const searchTerm = document.getElementById('searchInput').value.toLowerCase();
+            const statusFilter = document.getElementById('statusFilter').value;
+            const dateFrom = document.getElementById('dateFromFilter').value;
+            const dateTo = document.getElementById('dateToFilter').value;
+
+            filteredData = originalData.filter(item => {
+                // Text search across all fields
+                const searchMatch = !searchTerm || Object.values(item).some(value => 
+                    value.toString().toLowerCase().includes(searchTerm)
+                );
+
+                // Status filter
+                const statusMatch = !statusFilter || item.status === statusFilter;
+
+                // Date range filter (based on transaction date)
+                let itemDate = null;
+                if (item.transaction_date) {
+                    // Try to parse different date formats
+                    try {
+                        itemDate = new Date(item.transaction_date);
+                    } catch (e) {
+                        // If date parsing fails, skip date filtering for this item
+                        itemDate = null;
+                    }
+                }
+                
+                const dateFromMatch = !dateFrom || !itemDate || itemDate >= new Date(dateFrom);
+                const dateToMatch = !dateTo || !itemDate || itemDate <= new Date(dateTo);
+
+                return searchMatch && statusMatch && dateFromMatch && dateToMatch;
+            });
+
+            currentPage = 1;
+            renderTable();
+        }
+
+        function clearFilters() {
+            document.getElementById('searchInput').value = '';
+            document.getElementById('statusFilter').value = '';
+            document.getElementById('dateFromFilter').value = '';
+            document.getElementById('dateToFilter').value = '';
+            filteredData = [...originalData];
+            currentPage = 1;
+            renderTable();
+        }
+
+        function sortData(column) {
+            if (currentSort.column === column) {
+                currentSort.direction = currentSort.direction === 'asc' ? 'desc' : 'asc';
+            } else {
+                currentSort.column = column;
+                currentSort.direction = 'asc';
+            }
+
+            filteredData.sort((a, b) => {
+                let aVal = a[column];
+                let bVal = b[column];
+
+                // Handle different data types
+                if (column === 'transaction_date') {
+                    try {
+                        aVal = new Date(aVal);
+                        bVal = new Date(bVal);
+                    } catch (e) {
+                        aVal = aVal.toString().toLowerCase();
+                        bVal = bVal.toString().toLowerCase();
+                    }
+                } else if (column === 'transaction_amount') {
+                    // Parse numeric values
+                    aVal = parseFloat(aVal) || 0;
+                    bVal = parseFloat(bVal) || 0;
+                } else {
+                    aVal = aVal.toString().toLowerCase();
+                    bVal = bVal.toString().toLowerCase();
+                }
+
+                if (aVal < bVal) return currentSort.direction === 'asc' ? -1 : 1;
+                if (aVal > bVal) return currentSort.direction === 'asc' ? 1 : -1;
+                return 0;
+            });
+
+            updateSortHeaders();
+            renderTable();
+        }
+
+        function updateSortHeaders() {
+            document.querySelectorAll('th.sortable').forEach(header => {
+                header.classList.remove('sort-asc', 'sort-desc');
+                if (header.dataset.column === currentSort.column) {
+                    header.classList.add(`sort-${currentSort.direction}`);
+                }
+            });
+        }
+
+        function renderTable() {
+            const startIndex = (currentPage - 1) * itemsPerPage;
+            const endIndex = startIndex + itemsPerPage;
+            const pageData = filteredData.slice(startIndex, endIndex);
+
+            const tbody = document.getElementById('tableBody');
+            tbody.innerHTML = '';
+
+            pageData.forEach(item => {
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td>${item.account_number}</td>
+                    <td>${item.transaction_date}</td>
+                    <td>${item.transaction_amount}</td>
+                    <td>${item.transaction_type}</td>
+                    <td>${item.transaction_description}</td>
+                    <td>${item.transaction_id}</td>
+                    <td>${item.gws_slip}</td>
+                    <td>${item.sap_acc}</td>
+                    <td><span class="status-${item.status.toLowerCase()}">${item.status}</span></td>
+                `;
+                tbody.appendChild(row);
+            });
+
+            updateResultsInfo();
+            renderPagination();
+        }
+
+        function updateResultsInfo() {
+            const startIndex = (currentPage - 1) * itemsPerPage;
+            const endIndex = Math.min(startIndex + itemsPerPage, filteredData.length);
+            
+            if (filteredData.length === 0) {
+                document.getElementById('showingCount').textContent = '0';
+                document.getElementById('totalCount').textContent = '0';
+            } else {
+                document.getElementById('showingCount').textContent = `${startIndex + 1}-${endIndex}`;
+                document.getElementById('totalCount').textContent = filteredData.length;
+            }
+        }
+
+        function renderPagination() {
+            const totalPages = Math.ceil(filteredData.length / itemsPerPage);
+            const pagination = document.getElementById('pagination');
+            pagination.innerHTML = '';
+
+            // Don't show pagination if there's only one page or no data
+            if (totalPages <= 1) {
+                return;
+            }
+
+            // Previous button
+            const prevBtn = document.createElement('button');
+            prevBtn.textContent = 'Previous';
+            prevBtn.disabled = currentPage === 1;
+            prevBtn.onclick = () => changePage(currentPage - 1);
+            pagination.appendChild(prevBtn);
+
+            // Calculate which page numbers to show
+            let startPage = Math.max(1, currentPage - 2);
+            let endPage = Math.min(totalPages, currentPage + 2);
+
+            // Adjust if we're near the beginning or end
+            if (endPage - startPage < 4) {
+                if (startPage === 1) {
+                    endPage = Math.min(totalPages, startPage + 4);
+                } else if (endPage === totalPages) {
+                    startPage = Math.max(1, endPage - 4);
+                }
+            }
+
+            // First page and ellipsis if needed
+            if (startPage > 1) {
+                const firstBtn = document.createElement('button');
+                firstBtn.textContent = '1';
+                firstBtn.className = '';
+                firstBtn.onclick = () => changePage(1);
+                pagination.appendChild(firstBtn);
+
+                if (startPage > 2) {
+                    const ellipsis = document.createElement('span');
+                    ellipsis.textContent = '...';
+                    ellipsis.style.padding = '8px 4px';
+                    ellipsis.style.color = '#6c757d';
+                    pagination.appendChild(ellipsis);
+                }
+            }
+
+            // Page numbers
+            for (let i = startPage; i <= endPage; i++) {
+                const pageBtn = document.createElement('button');
+                pageBtn.textContent = i;
+                pageBtn.className = i === currentPage ? 'active' : '';
+                pageBtn.onclick = () => changePage(i);
+                pagination.appendChild(pageBtn);
+            }
+
+            // Last page and ellipsis if needed
+            if (endPage < totalPages) {
+                if (endPage < totalPages - 1) {
+                    const ellipsis = document.createElement('span');
+                    ellipsis.textContent = '...';
+                    ellipsis.style.padding = '8px 4px';
+                    ellipsis.style.color = '#6c757d';
+                    pagination.appendChild(ellipsis);
+                }
+
+                const lastBtn = document.createElement('button');
+                lastBtn.textContent = totalPages;
+                lastBtn.className = '';
+                lastBtn.onclick = () => changePage(totalPages);
+                pagination.appendChild(lastBtn);
+            }
+
+            // Next button
+            const nextBtn = document.createElement('button');
+            nextBtn.textContent = 'Next';
+            nextBtn.disabled = currentPage === totalPages || totalPages === 0;
+            nextBtn.onclick = () => changePage(currentPage + 1);
+            pagination.appendChild(nextBtn);
+        }
+
+        function changePage(page) {
+            const totalPages = Math.ceil(filteredData.length / itemsPerPage);
+            if (page >= 1 && page <= totalPages) {
+                currentPage = page;
+                renderTable();
+            }
+        }
+
+        function downloadCSV() {
+            // Create a form to submit the download request
+            const form = document.createElement('form');
+            form.method = 'GET';
+            form.action = '{% url "customer_master_daily_transfer" %}';
+            
+            const downloadInput = document.createElement('input');
+            downloadInput.type = 'hidden';
+            downloadInput.name = 'download';
+            downloadInput.value = 'csv';
+            form.appendChild(downloadInput);
+            
+            document.body.appendChild(form);
+            form.submit();
+            document.body.removeChild(form);
+        }
+
+        function downloadExcel() {
+            // Create a form to submit the download request
+            const form = document.createElement('form');
+            form.method = 'GET';
+            form.action = '{% url "customer_master_daily_transfer" %}';
+            
+            const downloadInput = document.createElement('input');
+            downloadInput.type = 'hidden';
+            downloadInput.name = 'download';
+            downloadInput.value = 'excel';
+            form.appendChild(downloadInput);
+            
+            document.body.appendChild(form);
+            form.submit();
+            document.body.removeChild(form);
+        }
+        
+        // Column visibility functions
+        function toggleColumnSelector() {
+            const selector = document.getElementById('columnSelector');
+            selector.style.display = selector.style.display === 'none' ? 'block' : 'none';
+        }
+        
+        // Initialize column visibility controls
+        document.addEventListener('DOMContentLoaded', function() {
+            const checkboxes = document.querySelectorAll('.column-checkboxes input[type="checkbox"]');
+            checkboxes.forEach(checkbox => {
+                checkbox.addEventListener('change', function() {
+                    const columnIndex = parseInt(this.dataset.column);
+                    const isVisible = this.checked;
+                    toggleColumn(columnIndex, isVisible);
+                });
+            });
+        });
+        
+        function toggleColumn(columnIndex, isVisible) {
+            // Toggle header
+            const headerCells = document.querySelectorAll('th');
+            if (headerCells[columnIndex]) {
+                headerCells[columnIndex].classList.toggle('column-hidden', !isVisible);
+            }
+            
+            // Toggle data cells
+            const rows = document.querySelectorAll('#tableBody tr');
+            rows.forEach(row => {
+                const cell = row.children[columnIndex];
+                if (cell) {
+                    cell.classList.toggle('column-hidden', !isVisible);
+                }
+            });
+        }
+    </script>
+</body>
+</html>

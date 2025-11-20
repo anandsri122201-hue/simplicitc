@@ -1,0 +1,72 @@
+{% include 'navbar.html' %}
+{% load util_tags %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>GWS Sales Data</title>
+    <style>
+        body { font-family: 'Segoe UI', Arial, sans-serif; background: #f0f4f8; }
+        .container { max-width: 1140px; margin: 48px auto; background: #fff; padding: 36px 30px 30px 30px; border-radius: 14px; box-shadow: 0 4px 24px #0002; }
+        h2 { color: #1976d2; margin-top: 0; }
+        .form-box { background: #f7faff; padding: 20px; border-radius: 10px; box-shadow: 0 2px 8px #1976d210; }
+        label { display: block; margin-bottom: 8px; font-weight: 600; }
+        input[type="text"] { width: 100%; padding: 10px 12px; border-radius: 6px; border: 1px solid #b0bec5; margin-bottom: 14px; }
+        button { background: #1976d2; color: #fff; border: none; padding: 10px 22px; border-radius: 6px; font-size: 16px; cursor: pointer; }
+        .msg { margin-top: 18px; color: #2e7d32; font-weight: 600; }
+        .err { margin-top: 18px; color: #c62828; font-weight: 600; }
+        a { color: #1976d2; text-decoration: none; }
+    </style>
+    <script>
+        // Prevent resubmission on refresh
+        if (window.history.replaceState) {
+            window.history.replaceState(null, null, window.location.href);
+        }
+    </script>
+    </head>
+<body>
+<div class="container">
+    <h2>GWS Sales Data</h2>
+    <p>Enter the GWS order number to fetch sales data via the GWS API.</p>
+    <form class="form-box" method="post">
+        {% csrf_token %}
+        <label for="gws_order_no">GWS Order Number</label>
+        <input type="text" id="gws_order_no" name="gws_order_no" value="{{ order_no }}" placeholder="e.g. 1234567890" required>
+        <button type="submit">Submit</button>
+    </form>
+    {% if message %}
+        <div class="{{ found|yesno:'msg,err' }}">{{ message }}</div>
+    {% endif %}
+
+    {% if transactions %}
+    <div style="margin-top:16px;">
+        <div style="font-weight:700; margin-bottom:8px;">Transactions</div>
+        <div style="overflow:auto;">
+            <table style="width:100%; border-collapse:collapse;">
+                <thead>
+                    <tr style="background:#e3f2fd;">
+                        {% for col in columns %}
+                        <th style="text-align:left; padding:8px; border:1px solid #bbdefb;">{{ col }}</th>
+                        {% endfor %}
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for t in transactions %}
+                    <tr>
+                        {% for col in columns %}
+                        <td style="padding:8px; border:1px solid #e3f2fd;">{{ t|get_item:col }}</td>
+                        {% endfor %}
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+    {% endif %}
+    <br>
+    <a href="{% url 'menu' %}">&larr; Back to Menu</a>
+</div>
+</body>
+</html>
+
+

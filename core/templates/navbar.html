@@ -1,0 +1,250 @@
+<style>
+    body {margin: 0;}
+    .navbar {
+        background: #1976d2;
+        display: flex;
+        align-items: center;
+        padding: 0 0 0 24px;
+        position: sticky;
+        top: 0;
+        z-index: 1000;
+    }
+    .navbar > .nav-item {
+        position: relative;
+    }
+    .navbar a, .dropdown-trigger {
+        color: #fff;
+        padding: 18px 20px;
+        text-decoration: none;
+        font-size: 16px;
+        border: none;
+        background: none;
+        cursor: pointer;
+        outline: none;
+        transition: background 0.2s;
+        display: block;
+    }
+    .navbar a:hover, .dropdown-trigger:hover, .dropdown-content a:hover {
+        background: #125ea7;
+    }
+    .dropdown-content {
+        display: none;
+        position: absolute;
+        left: 0;
+        top: 100%;
+        background: #2196f3;
+        min-width: 260px;
+        z-index: 9999;
+        border-radius: 0 0 8px 8px;
+        box-shadow: 0 4px 16px #0002;
+    }
+    .dropdown-content a {
+        color: #fff;
+        padding: 12px 18px;
+        text-decoration: none;
+        display: block;
+        font-size: 15px;
+        background: #2196f3;
+        border-bottom: 1px solid #1976d2;
+    }
+    .dropdown-content a:last-child { border-bottom: none; }
+    .nav-item.show > .dropdown-content,
+    .nav-item:hover > .dropdown-content {
+        display: block;
+    }
+    /* Submenu styles */
+    .dropdown-content .nav-item {
+        position: relative;
+    }
+    .dropdown-content .nav-item .dropdown-content {
+        left: 100%;
+        top: 0;
+        border-radius: 0 8px 8px 8px;
+    }
+    .dropdown-content .nav-item:hover > .dropdown-content,
+    .dropdown-content .nav-item.show > .dropdown-content {
+        display: block;
+    }
+    .navbar .logout {
+        background: #d32f2f;
+        margin-left: auto;
+        border-radius: 0 0 0 0;
+    }
+    /* Hamburger styles */
+    .hamburger {
+        display: none;
+        flex-direction: column;
+        justify-content: center;
+        width: 40px;
+        height: 40px;
+        cursor: pointer;
+        margin-left: auto;
+        margin-right: 12px;
+    }
+    .hamburger span {
+        height: 4px;
+        width: 28px;
+        background: #fff;
+        margin: 4px 0;
+        border-radius: 2px;
+        transition: 0.3s;
+    }
+    @media (max-width: 900px) {
+        .navbar {
+            flex-wrap: wrap;
+            padding: 0;
+            flex-direction: column;
+            align-items: flex-start;
+            height: auto;
+        }
+        .navbar > .nav-item, .navbar > a, .navbar > .logout {
+            flex: 1 1 100%;
+            text-align: left;
+            width: 100%;
+            padding: 0;
+        }
+        .navbar .logout {
+            margin-left: 0;
+        }
+        .navbar .nav-item {
+            width: 100%;
+        }
+        .dropdown-content {
+            position: static;
+            min-width: 100%;
+            box-shadow: none;
+            border-radius: 0;
+        }
+        .navbar.collapsed > .nav-item, .navbar.collapsed > a, .navbar.collapsed > .logout {
+            display: none;
+        }
+        .navbar.collapsed .hamburger {
+            display: flex;
+        }
+        .navbar .hamburger {
+            display: flex;
+        }
+    }
+</style>
+<div class="navbar" id="navbar">
+    <div class="hamburger" id="hamburger" tabindex="0" aria-label="Toggle menu" aria-expanded="false">
+        <span></span>
+        <span></span>
+        <span></span>
+    </div>
+    <div class="nav-item">
+        <a href="#" class="dropdown-trigger">ECS - CRM ▼</a>
+        <div class="dropdown-content">
+            <div class="nav-item">
+                <a href="#" class="dropdown-trigger">Customer Master ▼</a>
+                <div class="dropdown-content">
+                    <a href="{% url 'customer_master_one_time_transfer_form' %}">One time transfer</a>
+                    <a href="{% url 'customer_master_daily_transfer_form' %}">Daily Transfer</a>
+                </div>
+            </div>
+            <div class="nav-item">
+                <a href="#" class="dropdown-trigger">Transaction ▼</a>
+                <div class="dropdown-content">
+                    <a href="{% url 'transaction_one_time_transfer' %}">One time transfer</a>
+                    <a href="{% url 'transaction_daily_transfer' %}">Daily Transfer</a>
+                </div>
+            </div>
+            <a href="{% url 'gws_sales' %}">GWS Sales Data (via GWS API)</a>
+            <a href="{% url 'ai_agent_download' %}">AI Agent Download Simplicity Data</a>
+            <a href="{% url 'named_page' 'prepare_customer_statement' %}">Prepare Customer Statement</a>
+            <a href="{% url 'transaction_report' %}">Transaction Report</a>
+        
+        </div>
+    </div>
+    <div class="nav-item">
+        <a href="#" class="dropdown-trigger">ECS - Daily Operations AI Agents ▼</a>
+        <div class="dropdown-content">
+            <a href="{% url 'named_page' 'identify_missing_payments_finance_first_order_orders' %}">Identify Missing Payments - Finance 1st Order Orders</a>
+            <a href="{% url 'named_page' 'identify_missing_payments_renewal_orders' %}">Identify Missing Payments - Renewal Orders</a>
+            <a href="{% url 'named_page' 'identify_missing_payments_renewal_finance_orders' %}">Identify Missing Payments - Renewal Finance Orders</a>
+            <a href="{% url 'named_page' 'process_incoming_payments_at_sap' %}">Process Incoming Payments at SAP</a>
+        </div>
+    </div>
+    <div class="nav-item">
+        <a href="#" class="dropdown-trigger">Renewal Ordering Function AI Agents ▼</a>
+        <div class="dropdown-content">
+            <a href="{% url 'named_page' 'ukon' %}">UKON</a>
+            <a href="{% url 'named_page' 'beef' %}">Beef</a>
+            <a href="{% url 'named_page' 'filters' %}">Filters</a>
+        </div>
+    </div>
+    <div class="nav-item">
+        <a href="#" class="dropdown-trigger">Collection ▼</a>
+        <div class="dropdown-content">
+            <a href="{% url 'named_page' 'print_invoice_and_collect_payment' %}">Print Invoice and Collect Payment</a>
+            <a href="{% url 'named_page' 'payment_balance' %}">Payment Balance</a>
+            <a href="{% url 'named_page' 'payment_history' %}">Payment History</a>
+            <a href="{% url 'named_page' 'collection_prepare_customer_statement' %}">Prepare Customer Statement</a>
+        </div>
+    </div>
+    <div class="nav-item">
+        <a href="{% url 'named_page' 'ar_and_incoming_payments_reconciliations' %}" class="dropdown-trigger">AR & Incoming Payments Reconciliations</a>
+    </div>
+    <div class="nav-item">
+        <a href="#" class="dropdown-trigger">Logistics ▼</a>
+        <div class="dropdown-content">
+            <a href="{% url 'named_page' 'prepare_today_shipping_data_and_shipping_status' %}">Prepare Today Shipping Data & Shipping Status</a>
+            <a href="{% url 'named_page' 'prepare_today_picking_data' %}">Prepare Today Picking Data</a>
+            <a href="{% url 'named_page' 'prepare_carrier_tracking_number' %}">Prepare Carrier Tracking Number</a>
+            <a href="{% url 'named_page' 'collect_shipped_data_and_post_inventory_reduction_at_sap_and_update_es_gws_customer' %}">Collect Shipped Data and Post Inventory Reduction at SAP and Update ES, GWS, Customer</a>
+            <a href="{% url 'named_page' 'shipping_costs_analysis' %}">Shipping Costs Analysis</a>
+        </div>
+    </div>
+    <div class="nav-item">
+        <a href="#" class="dropdown-trigger">Stock ▼</a>
+        <div class="dropdown-content">
+            <a href="{% url 'named_page' 'supply_demand_situation_and_reporting' %}">Supply Demand Situation & Reporting</a>
+            <a href="{% url 'named_page' 'reconcile_sap_and_es_on_on_hand_stock' %}">Reconcile SAP and ES on On Hand - Stock</a>
+            <a href="{% url 'named_page' 'reconcile_sap_and_es_on_shipping_data' %}">Reconcile SAP and ES on Shipping Data</a>
+        </div>
+    </div>
+    <a href="{% url 'logout' %}" class="logout">Logout</a>
+</div>
+<script>
+// Hamburger menu toggle
+const navbar = document.getElementById('navbar');
+const hamburger = document.getElementById('hamburger');
+hamburger.addEventListener('click', function() {
+    navbar.classList.toggle('collapsed');
+    const expanded = hamburger.getAttribute('aria-expanded') === 'true';
+    hamburger.setAttribute('aria-expanded', !expanded);
+});
+// Enable click-to-toggle for dropdowns (for mobile/touch)
+document.querySelectorAll('.dropdown-trigger').forEach(function(trigger) {
+    trigger.addEventListener('click', function(e) {
+        // Only handle click for mobile or collapsed menu
+        if (window.innerWidth <= 900 || navbar.classList.contains('collapsed')) {
+            e.preventDefault();
+            var parent = this.parentElement;
+            var isOpen = parent.classList.contains('show');
+            
+            // Close all sibling dropdowns at the same level
+            var siblings = parent.parentElement.children;
+            for (var i = 0; i < siblings.length; i++) {
+                if (siblings[i] !== parent && siblings[i].classList.contains('nav-item')) {
+                    siblings[i].classList.remove('show');
+                }
+            }
+            
+            if (!isOpen) {
+                parent.classList.add('show');
+            } else {
+                parent.classList.remove('show');
+            }
+        }
+    });
+});
+// Close dropdowns when clicking outside
+window.addEventListener('click', function(e) {
+    if (!e.target.matches('.dropdown-trigger')) {
+        document.querySelectorAll('.nav-item').forEach(function(item) {
+            item.classList.remove('show');
+        });
+    }
+});
+</script> 

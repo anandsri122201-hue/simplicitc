@@ -1,0 +1,41 @@
+{% include 'navbar.html' %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>AI Agent Download Simplicity Data</title>
+    <style>
+        body { font-family: 'Segoe UI', Arial, sans-serif; background: #f0f4f8; }
+        .container { max-width: 700px; margin: 48px auto; background: #fff; padding: 40px 32px 32px 32px; border-radius: 14px; box-shadow: 0 4px 24px #0002; text-align: center; }
+        h2 { color: #1976d2; }
+        .desc { font-size: 18px; color: #333; margin-top: 24px; }
+        a { color: #1976d2; text-decoration: none; font-size: 16px; }
+    </style>
+</head>
+<body>
+<div class="container">
+    <h2>AI Agent Download Simplicity Data</h2>
+    <form method="post" style="margin: 32px auto 24px auto; max-width: 400px; background: #f7faff; padding: 24px 28px; border-radius: 12px; box-shadow: 0 2px 8px #1976d210;">
+        {% csrf_token %}
+        <label for="from_date" style="font-weight:500;">From:</label>
+        <input type="date" id="from_date" name="from_date" required style="margin-bottom: 16px; width: 100%; padding: 8px; border-radius: 6px; border: 1px solid #b0bec5;">
+        <label for="to_date" style="font-weight:500;">To:</label>
+        <input type="date" id="to_date" name="to_date" required style="margin-bottom: 16px; width: 100%; padding: 8px; border-radius: 6px; border: 1px solid #b0bec5;">
+        <button type="submit" style="background: #1976d2; color: #fff; border: none; padding: 10px 24px; border-radius: 6px; font-size: 16px; cursor: pointer;">Submit</button>
+    </form>
+    {% if from_date and to_date %}
+    <div style="margin-top: 24px; font-size: 1.1rem; color: #1976d2;">
+        <b>Selected Dates:</b><br>
+        From: {{ from_date }}<br>
+        To: {{ to_date }}
+    </div>
+    {% endif %}
+    <div class="desc" style="margin-top: 32px;">
+        This page will allow you to download Simplicity data using the AI Agent.<br>
+        (Feature coming soon!)
+    </div>
+    <br>
+    <a href="{% url 'menu' %}">&larr; Back to Menu</a>
+</div>
+</body>
+</html> 

@@ -1,0 +1,295 @@
+{% include 'navbar.html' %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <style>
+        body {
+    font-family: 'Segoe UI', Arial, sans-serif;
+    background: #f0f4f8;
+}
+.container {
+    max-width: 1100px;
+    margin: 40px auto;
+    background: #fff;
+    padding: 32px 24px 24px 24px;
+    border-radius: 14px;
+    box-shadow: 0 4px 24px #0001, 0 1.5px 6px #1976d21a;
+}
+h2 {
+    color: #1976d2;
+    margin: 0 0 22px 0;
+    font-size: 2rem;
+    font-weight: 700;
+}
+.form-row {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    margin-bottom: 18px;
+}
+.form-row label {
+    font-weight: 600;
+    color: #222;
+    font-size: 1.07rem;
+}
+.form-row input[type="text"],
+.form-row input[type="date"] {
+    padding: 10px 14px;
+    border: 1px solid #b0bec5;
+    border-radius: 6px;
+    width: 100%;
+    font-size: 15.5px;
+    background: #f9fbfc;
+    transition: border 0.2s;
+}
+.form-row input[type="text"]:focus,
+.form-row input[type="date"]:focus {
+    border: 1.5px solid #1976d2;
+    outline: none;
+    background: #fff;
+}
+.ar-radio-group {
+    display: flex;
+    gap: 24px;
+    align-items: center;
+    flex-wrap: wrap;
+}
+.ar-radio-group label {
+    font-weight: 600;
+    color: #222;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 1.01rem;
+}
+.form-row .row-split {
+    display: flex;
+    gap: 10px;
+    width: 100%;
+}
+.form-row .row-split input {
+    flex: 1 1 0;
+}
+.btn {
+    background: #1976d2;
+    color: #fff;
+    border: none;
+    padding: 11px 28px;
+    border-radius: 6px;
+    font-size: 16px;
+    cursor: pointer;
+    margin-top: 8px;
+    font-weight: 600;
+    box-shadow: 0 2px 8px #1976d21a;
+    transition: background 0.18s;
+}
+.btn:hover {
+    background: #1251a3;
+}
+.msg {
+    margin-top: 16px;
+    padding: 12px;
+    background: #e8f5e9;
+    color: #2e7d32;
+    border: 1px solid #c8e6c9;
+    border-radius: 6px;
+}
+.err {
+    margin-top: 12px;
+    padding: 10px;
+    background: #ffebee;
+    color: #c62828;
+    border: 1px solid #ffcdd2;
+    border-radius: 6px;
+    font-size: 0.98rem;
+}
+a {
+    color: #1976d2;
+    text-decoration: none;
+    font-size: 1.01rem;
+}
+@media (max-width: 600px) {
+    .container {
+        padding: 12px 4vw;
+    }
+    h2 {
+        font-size: 1.3rem;
+    }
+}
+    </style>
+    <div class="container">
+        <h2>Transaction - One time transfer</h2>
+    <form method="post" id="oneTimeTransferForm" onsubmit="return validateOneTimeTransferForm();" novalidate>
+            {% csrf_token %}
+            <div class="form-row">
+                <label>AR Data Type</label>
+                <div class="ar-radio-group">
+                    <label><input type="radio" name="ar_data_type" value="both" checked onchange="onARTypeChange()"> Both Open and Closed AR</label>
+                    <label><input type="radio" name="ar_data_type" value="open" onchange="onARTypeChange()"> Open AR</label>
+                    <label><input type="radio" name="ar_data_type" value="closed" onchange="onARTypeChange()"> Closed AR</label>
+                </div>
+                    <!-- AR Data Type radio buttons removed, all fields always visible -->
+                    <!-- AR Data Type JS removed, all fields always visible -->
+                    <script>
+                    function onARTypeChange() {
+                        const arType = document.querySelector('input[name="ar_data_type"]:checked').value;
+                        // Always show
+                        document.getElementById('row_company_code').style.display = '';
+                        document.getElementById('row_customer').style.display = '';
+                        document.getElementById('row_es_customer_id').style.display = '';
+                        // Hide all optional fields first
+                        document.getElementById('row_posting_date').style.display = 'none';
+                        document.getElementById('row_open_key_date').style.display = 'none';
+                        document.getElementById('row_clearing_date').style.display = 'none';
+                        document.getElementById('row_open_at_key_date').style.display = 'none';
+
+                        if (arType === 'open') {
+                            document.getElementById('row_open_key_date').style.display = '';
+                        } else if (arType === 'closed') {
+                            document.getElementById('row_clearing_date').style.display = '';
+                            document.getElementById('row_open_at_key_date').style.display = '';
+                        } else {
+                            // both: only show posting date
+                            document.getElementById('row_posting_date').style.display = '';
+                        }
+                    }
+                    // Initialize on page load
+                    document.addEventListener('DOMContentLoaded', onARTypeChange);
+                    </script>
+            </div>
+            <div class="form-row" id="row_company_code">
+                <label for="company_code">Company Code <span style="color:red">*</span></label>
+                <input id="company_code" name="company_code" type="text" value="{{ values.company_code }}">
+                <span id="company_code_error" class="err" {% if company_code_error %}style="display:block; margin-top:4px; padding:4px 10px; font-size:15px;"{% else %}style="display:none; margin-top:4px; padding:4px 10px; font-size:15px;"{% endif %}>{{ company_code_error }}</span>
+            </div>
+            <div class="form-row" id="row_customer">
+                <label>Customer</label>
+                <div class="row-split">
+                    <input name="customer_from" id="customer_from" type="text" placeholder="From" value="{{ values.customer_from }}">
+                    <input name="customer_to" id="customer_to" type="text" placeholder="To" value="{{ values.customer_to }}">
+                </div>
+            </div>
+            <div class="form-row" id="row_es_customer_id">
+                <label>ES Customer Id</label>
+                <div class="row-split">
+                    <input name="es_customer_id_from" id="es_customer_id_from" type="text" placeholder="From" value="{{ values.es_customer_id_from }}">
+                    <input name="es_customer_id_to" id="es_customer_id_to" type="text" placeholder="To" value="{{ values.es_customer_id_to }}">
+                </div>
+            </div>
+            <div class="form-row" id="row_posting_date">
+                <label>Posting Date <span style="color:red">*</span></label>
+                <div class="row-split">
+                    <input id="posting_date_from" name="posting_date_from" type="date" value="{{ values.posting_date_from }}">
+                    <input id="posting_date_to" name="posting_date_to" type="date" value="{{ values.posting_date_to }}">
+                </div>
+                <span id="posting_date_error" class="err" style="display:none;"></span>
+            </div>
+            <div class="form-row" id="row_open_key_date">
+                <label for="open_key_date">Open Key Date <span id="open_key_date_required" style="color:red; display:none;">*</span></label>
+                <input id="open_key_date" name="open_key_date" type="date">
+                <span id="open_key_date_error" class="err" style="display:none;"></span>
+            </div>
+            <div class="form-row" id="row_clearing_date">
+                <label>Clearing Date</label>
+                <div class="row-split">
+                    <input id="clearing_date_from" name="clearing_date_from" type="date" placeholder="From">
+                    <input id="clearing_date_to" name="clearing_date_to" type="date" placeholder="To">
+                </div>
+                <span id="clearing_date_error" class="err" style="display:none;"></span>
+            </div>
+            <div class="form-row" id="row_open_at_key_date">
+                <label for="open_at_key_date">Open at Key Date</label>
+                <input id="open_at_key_date" name="open_at_key_date" type="date">
+            </div>
+                <div class="form-actions">
+                    <button class="btn" type="submit">Submit</button>
+                </div>
+        </form>
+        <script>
+    function onARTypeChange() {
+        const arType = document.querySelector('input[name="ar_data_type"]:checked').value;
+        // Always show
+        document.getElementById('row_company_code').style.display = '';
+        document.getElementById('row_customer').style.display = '';
+        document.getElementById('row_es_customer_id').style.display = '';
+        // Hide all optional fields first
+        document.getElementById('row_posting_date').style.display = 'none';
+        document.getElementById('row_open_key_date').style.display = 'none';
+        document.getElementById('row_clearing_date').style.display = 'none';
+        document.getElementById('row_open_at_key_date').style.display = 'none';
+
+        if (arType === 'open') {
+            document.getElementById('row_open_key_date').style.display = '';
+        } else if (arType === 'closed') {
+            document.getElementById('row_clearing_date').style.display = '';
+            document.getElementById('row_open_at_key_date').style.display = '';
+        } else {
+            // both: only show posting date
+            document.getElementById('row_posting_date').style.display = '';
+        }
+    }
+    // Initialize on page load
+    document.addEventListener('DOMContentLoaded', onARTypeChange);
+        function validateOneTimeTransferForm() {
+            let valid = true;
+            // Company code validation
+            const companyCode = document.getElementById('company_code').value.trim();
+            const companyCodeError = document.getElementById('company_code_error');
+            // Open Key Date validation for Open AR
+            const arType = document.querySelector('input[name="ar_data_type"]:checked').value;
+            const openKeyDate = document.getElementById('open_key_date').value;
+            const openKeyDateError = document.getElementById('open_key_date_error');
+            if (arType === 'open') {
+                document.getElementById('open_key_date_required').style.display = '';
+                if (!openKeyDate) {
+                    openKeyDateError.textContent = 'Open Key Date is required.';
+                    openKeyDateError.style.display = 'block';
+                    valid = false;
+                } else {
+                    openKeyDateError.textContent = '';
+                    openKeyDateError.style.display = 'none';
+                }
+            } else {
+                document.getElementById('open_key_date_required').style.display = 'none';
+                openKeyDateError.textContent = '';
+                openKeyDateError.style.display = 'none';
+            }
+            // Clearing date range validation
+            const clearingFrom = document.getElementById('clearing_date_from').value;
+            const clearingTo = document.getElementById('clearing_date_to').value;
+            const clearingDateError = document.getElementById('clearing_date_error');
+            if (clearingFrom && clearingTo && clearingFrom > clearingTo) {
+                clearingDateError.textContent = 'Clearing date From cannot be after To.';
+                clearingDateError.style.display = 'block';
+                valid = false;
+            } else {
+                clearingDateError.textContent = '';
+                clearingDateError.style.display = 'none';
+            }
+            if (!companyCode) {
+                companyCodeError.textContent = 'Company code is required.';
+                companyCodeError.style.display = 'block';
+                companyCodeError.style.marginTop = '4px';
+                companyCodeError.style.padding = '4px 10px';
+                companyCodeError.style.fontSize = '15px';
+                valid = false;
+            } else {
+                companyCodeError.textContent = '';
+                companyCodeError.style.display = 'none';
+            }
+            // No required or range validation for posting date fields
+            return valid;
+        }
+        </script>
+        {% if submitted %}
+            {% if error_msg %}
+            <div class="err">{{ error_msg }}</div>
+            {% else %}
+            <div class="msg">Form submitted successfully. {% if saved_count != None %}Saved {{ saved_count }} row(s) to collection <b>tr_transaction_data</b>.{% endif %}</div>
+            {% endif %}
+        {% endif %}
+        <br>
+        <a href="{% url 'menu' %}">&larr; Back to Menu</a>
+    </div>
+</body>
+</html>

@@ -1,0 +1,53 @@
+{% include 'navbar.html' %}
+<style>
+    body { font-family: 'Segoe UI', Arial, sans-serif; background: #f0f4f8; }
+    body { background: linear-gradient(120deg, #f0f4f8 0%, #e0e7ef 100%); }
+    .welcome-card {
+        max-width: 480px;
+        margin: 80px auto 0 auto;
+        background: #fff;
+        border-radius: 18px;
+        box-shadow: 0 6px 32px #0001;
+        padding: 48px 36px 36px 36px;
+        text-align: center;
+        position: relative;
+    }
+    .welcome-emoji {
+        font-size: 48px;
+        margin-bottom: 12px;
+    }
+    .welcome-title {
+        font-size: 2.2rem;
+        color: #1976d2;
+        font-weight: 700;
+        margin-bottom: 10px;
+    }
+    .welcome-desc {
+        font-size: 1.15rem;
+        color: #333;
+        margin-bottom: 28px;
+    }
+    .tip-box {
+        background: #e3f2fd;
+        color: #1976d2;
+        border-left: 5px solid #1976d2;
+        border-radius: 8px;
+        padding: 16px 18px;
+        font-size: 1.08rem;
+        text-align: left;
+        margin: 0 auto;
+        max-width: 350px;
+        box-shadow: 0 2px 8px #1976d210;
+    }
+</style>
+<div class="welcome-card">
+    <div class="welcome-emoji">👋</div>
+    <div class="welcome-title">Welcome{% if user %}, {{ user.username|title }}{% endif %}!</div>
+    <div class="welcome-desc">
+        This is your <b>Simplicity ERP</b> Home.<br>
+        Use the menu above to navigate and manage your operations efficiently.
+    </div>
+    <div class="tip-box">
+        <b>Tip:</b> Start by exploring the <b>ECS</b>, <b>Collection</b>, <b>Logistics</b>, and <b>Stock</b> menus!
+    </div>
+</div> 
